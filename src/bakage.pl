@@ -177,6 +177,29 @@ ensure_script(Name-String) :-
     append(["scryer_libs/scripts/", Name, ".sh"], Path),
     phrase_to_file(String, Path).
 
+%DR
+
+% Predicate to list installed packages (as directory names), including the project itself.
+% DR
+directory_exists_t(Dir,true) :- directory_exists(Dir), !.
+directory_exists_t(_,false).
+
+directories_files_without_directories(DirFiles,Directories) :- 
+    tfilter(directory_exists_t,DirFiles,Directories).
+
+
+pkg_installed(Packages) :-
+            % do we have to ensure the current working directory is the project root?
+            parse_manifest("scryer-manifest.pl", Manifest),
+            scryer_path(ScryerPath),
+            append(ScryerPath, "/packages", PackagesPath),
+            format("Packages path: ~w~n",[PackagesPath]),
+            append(PackagesPath,"/",PackagesDir),
+            directory_files(PackagesDir, DirFiles),
+            maplist(append(PackagesDir),DirFiles,DirFilesPaths),
+            format("Dir files: ~w~n Dir Files Paths: ~w~n",[DirFiles,DirFilesPaths]),
+            directories_files_without_directories(DirFilesPaths,Packages).
+
 
 % Predicate to install the dependencies
 pkg_install(Report) :-

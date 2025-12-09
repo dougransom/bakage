@@ -16,3 +16,10 @@ dependencies([
     % A path to a local package
     dependency("test_local", path("./local_package"))
 ]).
+
+%define entry points like this.
+%entrypoint(PlugInType,Name,PartialGoal)
+%script PlugInType are used to generate shell to run a goal with
+%scryer -f "((goal), halt)"
+
+entrypoint("script","hello","main:main").

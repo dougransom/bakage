@@ -16,6 +16,8 @@ main :-
     % `run_tests/0` is exported by `pkg(testing)`
     run_tests,
     halt.
+hello :-
+    write_term("Hello, World!",[double_quotes(true)]).
 
 test("test if the branch dependency works", (tag(exist))).
 test("test if the tag dependency works", (branch(exist))).
