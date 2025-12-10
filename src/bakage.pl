@@ -29,6 +29,7 @@
 :- use_module(library(dif), [dif/2]). % With dif_si/2, though that may lose some functionality
 :- use_module(library(reif), [if_/3, (;)/3, memberd_t/3, (=)/3]).
 :- use_module(library(format), [portray_clause/1, portray_clause_//1]).
+:- use_module(library(lambda)).  %todo limit the stuff we use
 
 user:term_expansion((:- use_module(pkg(Package))), (:- use_module(PackageMainFile))) :-
     package_main_file(Package, PackageMainFile).
@@ -189,16 +190,30 @@ directories_files_without_directories(DirFiles,Directories) :-
 
 
 pkg_installed(Packages) :-
-            % do we have to ensure the current working directory is the project root?
-            parse_manifest("scryer-manifest.pl", Manifest),
-            scryer_path(ScryerPath),
-            append(ScryerPath, "/packages", PackagesPath),
-            format("Packages path: ~w~n",[PackagesPath]),
-            append(PackagesPath,"/",PackagesDir),
-            directory_files(PackagesDir, DirFiles),
-            maplist(append(PackagesDir),DirFiles,DirFilesPaths),
-            format("Dir files: ~w~n Dir Files Paths: ~w~n",[DirFiles,DirFilesPaths]),
-            directories_files_without_directories(DirFilesPaths,Packages).
+    parse_manifest("scryer-manifest.pl", Manifest),
+    scryer_path(ScryerPath),
+    append(ScryerPath, "/packages", PackagesPath),
+    format("Packages path: ~w~n",[PackagesPath]),
+    append(PackagesPath,"/",PackagesDir),
+    directory_files(PackagesDir, DirFiles),
+    maplist(append(PackagesDir),DirFiles,DirFilesPaths0),
+    find_project_root(R),
+    append(DirFilesPaths0,[R],DirFilesPaths),
+    format("Dir files: ~w~n Dir Files Paths: ~w~n",[DirFiles,DirFilesPaths]),
+    directories_files_without_directories(DirFilesPaths,Packages).
+
+is_entrypoint_t(ManifestTerm,true) :- ManifestTerm = entrypoint(_,_,_,_),!.
+is_entrypoint_t(_,false).
+
+
+pkg_entrypoints(EntryPoints) :-
+    pkg_installed(Packages),
+    maplist( (\X^Z^append(X,"/scryer-manifest.pl",Z)) ,Packages,ManifestPaths),
+    %Fragile, todo add error handling if manifest doesn't parse.
+    maplist(parse_manifest,ManifestPaths,ListOfManifests),
+    format("List of manifests: ~w~n",[ListOfManifests]),
+    append(ListOfManifests,CombinedManifests),
+    tfilter(is_entrypoint_t,CombinedManifests,EntryPoints).
 
 
 % Predicate to install the dependencies

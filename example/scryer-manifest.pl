@@ -18,8 +18,8 @@ dependencies([
 ]).
 
 %define entry points like this.
-%entrypoint(PlugInType,Name,PartialGoal)
+%entrypoint(PlugInType,Name,Description,PartialGoal)
 %script PlugInType are used to generate shell to run a goal with
 %scryer -f "((goal), halt)"
 
-entrypoint("script","hello","main:main").
+entrypoint("script","hello","Prolog Hello World",main:main).
